@@ -28,4 +28,7 @@ and PresentedGroup.induction_on. A baby case of such a strategy was used in inte
 over what we need it doesn't look like it will be too bad.
 
 I hope that the above coset cases were the hard part, hopefully the rest of this won't be too bad.
+
+I think the statement we will want to prove at each step of the FreeGroup.induction_on proof is
+x • H ∈ {P_i • H | i ∈ Fin n} where H ≤ C_{n+1}
 -/
