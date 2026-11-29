@@ -239,15 +239,15 @@ open scoped Pointwise   -- Interprets a • (H : Set G) as the coset aH in a gro
 -- Let H denote the image of C_n in C_{n+1}. Let P_i denote the product s_i ... s_{n+1} in C_{n+1}.
 -- This function sends i to the left coset P_i H.
 -- These are n out of the n+1 cosets we will use to show the size of C_{n+1}.
-abbrev coset_fun (n : ℕ) : Fin n → Set (cox_grp (n+1)) :=
-  fun i => (gen_prod (succ_cast n i)) • ((cox_incl_img n) : Set (cox_grp (n+1)))
+-- abbrev coset_fun (n : ℕ) : Fin n → Set (cox_grp (n+1)) :=
+--   fun i => (gen_prod (succ_cast n i)) • ((cox_incl_img n) : Set (cox_grp (n+1)))
 
 -- abbrev cosets (n : ℕ) : Set (Set (cox_grp (n+1))) :=
 --   {(gen_prod i.val n) • (cox_incl_img n) | i ∈ Fin n}
 
 
 -- This is the set {P_i H | 0 ≤ i < n+1} of left cosets of H in C_{n+1}.
-abbrev coset_set (n : ℕ) : Set (Set (cox_grp (n+1))) := Set.range (coset_fun n)
+-- abbrev coset_set (n : ℕ) : Set (Set (cox_grp (n+1))) := Set.range (coset_fun n)
 
 
 -- Cleans up notation in theorem below

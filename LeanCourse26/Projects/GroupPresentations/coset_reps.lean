@@ -62,6 +62,23 @@ lemma coset_case_2 {n : ℕ} {i j : Fin n} (h : 0 < n) (h' : j.val = i.val + 1) 
   simp
   nth_rw 1 [coset_rep]
 
+-- Rephrasing of coset_case_2
+lemma coset_case_2' {n : ℕ} {i j : Fin n} (h : 0 < n) (h' : (j : ℤ) = n - i.val - 2) :
+  coset_rep h ⟨n - 1 - j.val, by omega⟩ = gen j * (coset_rep h i) := by
+  have hn : 1 < n := by omega
+  have hj : j.val = n - i.val - 2 := by omega
+  let l : Fin n := ⟨n - 1 - j.val, by omega⟩
+  have hldef : l.val = n - 1 - j.val := by
+    exact tsub_eq_tsub_of_add_eq_add rfl
+  have hn : n > i.val - 2 := by omega
+  have hl : l.val = i.val + 1 := by
+    rw [hldef, hj]
+    omega
+  have hj' : j.val = n - 1 - l.val := by omega
+  have hjl : j = ⟨n - 1 - l.val, by omega⟩ := Fin.eq_mk_iff_val_eq.mpr hj'
+  nth_rw 6 [hjl]
+  rw [← coset_case_2 h hl]
+
 
 -- The original successful attempt at this is in arb_coxeter.lean
 -- This says if j < (n - i - 1) - 1 then s_j commutes with P_i. This follows directly from the

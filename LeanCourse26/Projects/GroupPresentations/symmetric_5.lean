@@ -1,4 +1,4 @@
-import LeanCourse26.Projects.GroupPresentations.int_mod_5
+-- import LeanCourse26.Projects.GroupPresentations.int_mod_5
 import Mathlib.GroupTheory.Coxeter.Basic    -- Coxeter groups
 import Mathlib.LinearAlgebra.Matrix.Notation-- Matrices, needed for defining Coxeter groups
 import Mathlib.Data.Finite.Perm             -- Cardinality of S_n
