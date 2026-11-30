@@ -69,6 +69,21 @@ abbrev coset_set (n : ℕ) : Set (Set (cox_grp (n + 1))) :=
   Set.range (coset_fun n) ∪ {(H n : Set (cox_grp (n + 1)))}
 
 
+abbrev coset_fun_2_helper (n : ℕ) : Fin (n + 1) → cox_grp (n + 1) := coset_rep (by omega)
+
+abbrev coset_fun_2_quotient (n : ℕ) : cox_grp (n + 1) → (cox_grp (n + 1)) ⧸ (H n) :=
+  QuotientGroup.mk
+
+abbrev coset_fun_2 (n : ℕ) : Fin (n + 1) → (cox_grp (n + 1)) ⧸ (H n) :=
+  (QuotientGroup.mk) ∘ (coset_fun_2_helper n)
+
+abbrev coset_set_2 (n : ℕ) : Set ((cox_grp (n + 1)) ⧸ (H n)) :=
+  Set.range (coset_fun_2 n) ∪ {QuotientGroup.mk 1}
+
+
+
+
+
 
 -- This is the quotient from the free group on Fin n to the cox_grp n.
 -- cox_grp n := PresentedGroup (cox_mat n).relationsSet
@@ -249,6 +264,81 @@ lemma pres_grp_in_coset_set {n : ℕ} (x : cox_grp (n + 1)) : in_coset_set x := 
   apply PresentedGroup.induction_on
   exact free_in_coset_set
 
+
+/-
+We now know that every left coset of H is of the form P_i • H for some i or just H. We want to bound
+[C_{n+1} : H] which should be equivalent to bounding Nat.card (G/H). To do this we will first show
+that the size of coset_set is at most n + 2. Then we will construct a surjection coset_set → G / H
+and then use some theorem to deduce that |G / H| = |coset_set|.
+-/
+
+-- We want to calculate Nat.card (coset_set n) which is the union of this set and a singleton.
+lemma coset_set_card_helper (n : ℕ) : Nat.card (Set.range (coset_fun n)) ≤ n + 1 := by
+  -- simp [coset_fun]
+  have hn : Nat.card (Fin (n + 1)) = n + 1 := Nat.card_fin (n + 1)
+  -- nth_rw 45 [← hn]
+  nth_rw 4 [← hn]
+  exact Finite.card_range_le (coset_fun n)
+
+-- There's some weirdness with this singleton set so I split it into this separate case
+lemma coset_set_card_helper_2 (n : ℕ) :
+  Nat.card ({(H n : Set (cox_grp (n + 1)))} : Set (Set (cox_grp (n + 1)))) = 1 := by
+  exact Nat.card_unique
+
+-- |coset_set n| ≤ n + 2
+lemma coset_set_card (n : ℕ) : Nat.card (coset_set n) ≤ n + 2 := by
+  unfold coset_set
+  grw [Set.card_union_le]
+  rw [coset_set_card_helper_2 n]
+  have h := coset_set_card_helper n
+  #check ((cox_grp (n + 1)))
+  linarith
+
+
+#check H
+
+
+-- This is the map coset_set to the collection of cosets. We will want to show this is surjective
+-- SHOULD PROBABLY JUST CHANGE DEFINITION OF coset_set and rework earlier parts of proof
+noncomputable abbrev coset_set_map (n : ℕ) : coset_set n → (cox_grp (n + 1)) ⧸ (H n) := by
+  have hn1 : 0 < n + 1 := by omega
+  intro x
+  unfold coset_set at x
+  by_cases hx : (x : Set (cox_grp (n + 1))) = ((H n : Set (cox_grp (n + 1))))
+  -- · exact (1 : (cox_grp (n + 1)) ⧸ (H n))
+  · exact QuotientGroup.mk 1
+  · have hxcs := x.2.resolve_right hx
+    simp at hxcs
+    exact QuotientGroup.mk (coset_rep hn1 hxcs.choose)
+    -- obtain ⟨y, hy⟩ := hxcs
+
+
+lemma coset_set_map_surj (n : ℕ) : Function.Surjective (coset_set_map n) := by
+  sorry
+
+
+
+
+
+
+
+
+
+
+
+
+  -- have key := calc
+  --   Nat.card ↑(Set.range (coset_fun n)) + Nat.card {H n}
+
+
+-- lemma coset_set_card (n : ℕ) : Nat.card (coset_set n) ≤ n + 2 := by
+--   unfold coset_set
+--   grw [Set.card_union_le]
+
+--   rw [Nat.card_unique]
+
+  -- simp only [Nat.card_coe_set_eq]
+  -- grw [Set.ncard_union_le]
 
 
 
