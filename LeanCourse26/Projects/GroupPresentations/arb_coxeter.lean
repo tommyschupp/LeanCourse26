@@ -166,13 +166,36 @@ abbrev triv_quot : FreeGroup (Fin 0) →* cox_grp 0 := PresentedGroup.mk triv_co
 
 
 -- This is the base case for the induction that will put a bound on the size of cox_grp n
-lemma triv_cox_card [Group (cox_grp 0)] [Fintype (cox_grp 0)] : Fintype.card (cox_grp 0) = 1 := by
-  -- rw [← empty_free_card]
-  have h : Fintype.card (cox_grp 0) ≤ Fintype.card (FreeGroup (Fin 0)) := by
-    exact Fintype.card_le_of_surjective triv_quot
+-- lemma triv_cox_card [Group (cox_grp 0)] [Fintype (cox_grp 0)] : Fintype.card (cox_grp 0) = 1
+--   := by
+--   -- rw [← empty_free_card]
+--   have h : Fintype.card (cox_grp 0) ≤ Fintype.card (FreeGroup (Fin 0)) := by
+--     exact Fintype.card_le_of_surjective triv_quot
+--       (PresentedGroup.mk_surjective triv_cox.relationsSet)
+--   simp at h
+--   have h' : Fintype.card (cox_grp 0) ≥ 1 := NeZero.one_le
+--   exact Eq.symm (Nat.le_antisymm h' h)
+
+
+-- This is the base case for the induction that will put a bound on the size of cox_grp n
+-- lemma triv_cox_card [Group (cox_grp 0)] [Fintype (cox_grp 0)] : Nat.card (cox_grp 0) = 1 := by
+--   have h : Nat.card (cox_grp 0) ≤ Nat.card (FreeGroup (Fin 0)) := by
+--     exact Nat.card_le_card_of_surjective triv_quot
+--       (PresentedGroup.mk_surjective triv_cox.relationsSet)
+--   rw [empty_free_card] at h
+--   have h' : Nat.card (cox_grp 0) ≥ 1 := NeZero.one_le
+--   exact Eq.symm (Nat.le_antisymm h' h)
+
+-- This is the base case for the induction that will put a bound on the size of cox_grp n
+lemma triv_cox_card : Nat.card (cox_grp 0) = 1 := by
+  have h : Nat.card (cox_grp 0) ≤ Nat.card (FreeGroup (Fin 0)) := by
+    exact Nat.card_le_card_of_surjective triv_quot
       (PresentedGroup.mk_surjective triv_cox.relationsSet)
-  simp at h
-  have h' : Fintype.card (cox_grp 0) ≥ 1 := NeZero.one_le
+  have hfin : Finite (cox_grp 0) := Finite.of_surjective triv_quot
+    (PresentedGroup.mk_surjective triv_cox.relationsSet)
+  have hfintype : Fintype (cox_grp 0) := Fintype.ofFinite (cox_grp 0)
+  rw [empty_free_card] at h
+  have h' : Nat.card (cox_grp 0) ≥ 1 := NeZero.one_le
   exact Eq.symm (Nat.le_antisymm h' h)
 
 

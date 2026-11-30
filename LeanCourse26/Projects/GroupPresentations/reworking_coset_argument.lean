@@ -349,3 +349,16 @@ lemma coset_set_univ (n : ℕ) : coset_set n = Set.univ := by
 lemma H_index (n : ℕ) : (H n).index ≤ n + 2 := by
   rw [Subgroup.index_eq_card, ← Nat.card_univ, ← coset_set_univ]
   exact coset_set_card n
+
+
+#check triv_cox_card
+
+
+lemma cox_grp_card (n : ℕ) : Nat.card (cox_grp n) ≤ Nat.factorial (n + 1) := by
+  induction n with
+  | zero =>
+    simp
+    rw [Nat.le_one_iff_eq_zero_or_eq_one]
+    right
+    exact triv_cox_card
+  | succ n _ => sorry
