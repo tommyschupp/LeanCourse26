@@ -291,7 +291,7 @@ lemma coset_set_card (n : ℕ) : Nat.card (coset_set n) ≤ n + 2 := by
   grw [Set.card_union_le]
   rw [coset_set_card_helper_2 n]
   have h := coset_set_card_helper n
-  #check ((cox_grp (n + 1)))
+  -- #check ((cox_grp (n + 1)))
   linarith
 
 

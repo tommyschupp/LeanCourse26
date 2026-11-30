@@ -125,8 +125,7 @@ lemma ind_mul_left (n : ℕ) {x y : FreeGroup (Fin (n + 1))} (hx : x ∈ Set.ran
       · rw [hisucc]
         exact gen_H_eq_H ⟨i.val, by omega⟩
       · have hH' := hH.symm
-        rw [QuotientGroup.eq, inv_one, one_mul] at hH'
-        assumption
+        rwa [QuotientGroup.eq, inv_one, one_mul] at hH'
       -- rw [Set.mem_singleton_iff, hH, hisucc]
       -- apply gen_H_eq_H
     · have hin : i = ⟨n, by omega⟩ := Fin.eq_mk_iff_val_eq.mpr hival
@@ -144,8 +143,7 @@ lemma ind_mul_left (n : ℕ) {x y : FreeGroup (Fin (n + 1))} (hx : x ∈ Set.ran
       -- have h0 : (0 : Fin (n + 1)) = ⟨0, by omega⟩ := rfl
       rw [hcr, QuotientGroup.mk_mul_of_mem]
       · have hH' := hH.symm
-        rw [QuotientGroup.eq, inv_one, one_mul] at hH'
-        assumption
+        rwa [QuotientGroup.eq, inv_one, one_mul] at hH'
       -- simp at hH
       -- rw [hH]
   · simp at hPi
@@ -176,8 +174,7 @@ lemma ind_mul_left (n : ℕ) {x y : FreeGroup (Fin (n + 1))} (hx : x ∈ Set.ran
           rw [mul_assoc, ← mul_assoc _ (gen _) (free_quot (n + 1) _), inv_mul_cancel, one_mul,
             coset_rep]
           rw! [Nat.add_sub_cancel]
-          rw [← rel_1_self_inv]
-          assumption
+          rwa [← rel_1_self_inv]
         · have hival : i.val < (n + 1) - j.val - 2 := by
             apply Fin.val_ne_of_ne at hin
             rw [Fin.val_mk (m := n)] at hin
@@ -203,30 +200,6 @@ lemma ind_mul_left (n : ℕ) {x y : FreeGroup (Fin (n + 1))} (hx : x ∈ Set.ran
             have hisucc : i = succ_cast n ⟨i.val, hile⟩ := by simp
             rw [hisucc]
             apply gen_in_H
-
-
-
-
-          -- -- nth_rw 2 [Commute.eq ?_]
-          -- -- swap
-          -- -- · exact coset_case_1 hn1 hival
-
-
-
-
-          -- rw [← leftCoset_assoc, ← hj]
-          -- simp [coset_fun]
-          -- rw [leftCoset_assoc, Commute.eq]
-          -- swap
-          -- ·
-          -- · rw [← leftCoset_assoc]
-          --   have hile : i.val < n := by omega
-          --   have hisucc : i = succ_cast n ⟨i.val, hile⟩ := by simp
-          --   rw [hisucc]
-          --   have hH : (H n : Set (cox_grp (n + 1))) = Set.range ⇑(cox_incl n) := by rfl
-          --   rw [← hH]
-          --   rw [gen_H_eq_H ⟨i.val, hile⟩]
-          --   use j
     · simp
       left
       -- rw [← leftCoset_assoc]
@@ -244,18 +217,9 @@ lemma ind_mul_left (n : ℕ) {x y : FreeGroup (Fin (n + 1))} (hx : x ∈ Set.ran
           rw [QuotientGroup.eq] at hj
           rw [Subgroup.mul_mem_cancel_right (H n) hj, hisucc]
           apply gen_in_H
-        -- rw []
-        -- swap
-        -- · exact coset_case_1 hn1 hcs1'
-        -- · rw [← leftCoset_assoc, hisucc, gen_H_eq_H]
-        --   use j
       · by_cases hcs2 : (i : ℤ) = n + 1 - j - 2
-      -- · by_cases hcs2 : i.val = j.val + 1
-        -- · rw [← coset_case_2' hn1 hcs2]
-        -- · use ⟨n + 1 - 1 - i.val, by omega⟩
         · symm at hj
           rw [QuotientGroup.eq] at hj
-          -- use j
           use ⟨n + 1 - 1 - i.val, by omega⟩
           symm
           rw [QuotientGroup.eq, mul_inv_rev, ← rel_1_self_inv]
@@ -267,9 +231,6 @@ lemma ind_mul_left (n : ℕ) {x y : FreeGroup (Fin (n + 1))} (hx : x ∈ Set.ran
           rw [mul_mem_cancel_left hj, rel_1_self_inv, ← mul_inv_rev]
           rw [← coset_case_2' hn1 hcs2, inv_mul_cancel]
           apply Subgroup.one_mem
-          -- rw! (occs := .pos [1]) [Nat.add_sub_cancel n 1]
-          -- symm at hj
-          -- rw [QuotientGroup.eq] at hj
         · by_cases hcs3 : (i : ℤ) = n + 1 - j - 1
           · have hcs3' : i = ⟨(n + 1) - 1 - j.val, by omega⟩ := by
               apply Fin.eq_mk_iff_val_eq.mpr
@@ -288,13 +249,11 @@ lemma ind_mul_left (n : ℕ) {x y : FreeGroup (Fin (n + 1))} (hx : x ∈ Set.ran
               (gen ⟨n + 1 - 1 - ↑j, by omega⟩ * coset_rep hn1 j)) *
               ((coset_rep hn1 j)⁻¹ * (free_quot (n + 1)) y) := by group
             rw [hmul, mul_mem_cancel_right]
-            -- rw [QuotientGroup.eq, rel_1_self_inv, ← mul_assoc, ← mul_inv_rev]
             rw [coset_case_3 hn1 hjg, inv_mul_cancel]
             · apply Subgroup.one_mem
             · rw [← QuotientGroup.eq]
               symm
               rwa [QuotientGroup.eq]
-            -- rw [hcs3', coset_case_3 hn1 hjg]
           · have hcs4 : i.val > n + 1 - j.val - 1 := by omega
             have hisucc : (⟨i.val - 1, by omega⟩ : Fin (n + 1)) =
               succ_cast n ⟨i.val - 1, by omega⟩ := by
@@ -309,9 +268,84 @@ lemma ind_mul_left (n : ℕ) {x y : FreeGroup (Fin (n + 1))} (hx : x ∈ Set.ran
 
 
 
+lemma ind_inv_mul_cancel (n : ℕ) {x y : FreeGroup (Fin (n + 1))} (hx : x ∈ Set.range FreeGroup.of) :
+  in_coset_set (free_quot (n + 1) y) → in_coset_set (free_quot (n + 1) ((x⁻¹) * y)) := by
+  have hx' := hx
+  obtain ⟨i, hi⟩ := hx'
+  rw [MonoidHom.map_mul, MonoidHom.map_inv, ← hi, free_quot_to_gen, ← rel_1_self_inv, ←
+    free_quot_to_gen, hi, ← MonoidHom.map_mul]
+  exact ind_mul_left n hx
 
 
+lemma free_in_coset_set {n : ℕ} (x : FreeGroup (Fin (n + 1))) :
+  in_coset_set (free_quot (n + 1) x) := by
+  have hx : x ∈ Subgroup.closure (Set.range FreeGroup.of) := by
+    rw [FreeGroup.closure_range_of]
+    simp
+  -- In this induction, s is Set.range FreeGroup.of, i.e. the free grp generators 0, ..., n-1
+  induction hx using Subgroup.closure_induction_left with
+  | one => exact ind_one n
+  | mul_left x hx y hy hi =>
+    exact ind_mul_left n hx hi
+  | inv_mul_cancel x hx y hy hi =>
+    exact ind_inv_mul_cancel n hx hi
 
 
-            -- rw [coset_case_4 hn1 hcs4, ← leftCoset_assoc, hisucc, gen_H_eq_H]
-            -- use j
+lemma pres_grp_in_coset_set {n : ℕ} (x : cox_grp (n + 1)) : in_coset_set x := by
+  apply PresentedGroup.induction_on
+  exact free_in_coset_set
+
+
+lemma coset_set_card_helper (n : ℕ) : Nat.card (Set.range (coset_fun n)) ≤ n + 1 := by
+  -- simp [coset_fun]
+  have hn : Nat.card (Fin (n + 1)) = n + 1 := Nat.card_fin (n + 1)
+  -- nth_rw 45 [← hn]
+  nth_rw 16 [← hn]
+  exact Finite.card_range_le (coset_fun n)
+
+
+-- There's some weirdness with this singleton set so I split it into this separate case
+lemma coset_set_card_helper_2 (n : ℕ) :
+  Nat.card ({(coset_quot n 1 : ((cox_grp (n + 1)) ⧸ (H n)))} : Set ((cox_grp (n + 1)) ⧸ (H n))) = 1
+  := by
+  exact Nat.card_unique
+
+
+lemma coset_set_card (n : ℕ) : Nat.card (coset_set n) ≤ n + 2 := by
+  unfold coset_set
+  grw [Set.card_union_le]
+  rw [coset_set_card_helper_2 n]
+  have h := coset_set_card_helper n
+  linarith
+
+
+/-
+Next want to show that every element in G / H is in A. This should be easy since the map
+QuotientGroup.mk is surjective, so the previous result will close it.
+Then maybe can make a surjective map A → G / H or follow Claude's earlier suggestion.
+Claude suggested Set.eq_univ_of_forall which is probably easier than showing whatever function is
+surj.
+-/
+
+
+-- Helper lemma for showing that coset_set n is all of C_{n + 1} ⧸ H n.
+lemma univ_helper (n : ℕ) : ∀ x : ((cox_grp (n + 1)) ⧸ (H n)), x ∈ coset_set n := by
+  have hs : Function.Surjective (coset_quot n) := QuotientGroup.mk_surjective
+  intro x
+  specialize hs x
+  obtain ⟨y, hy⟩ := hs
+  rw [← hy]
+  exact pres_grp_in_coset_set y
+
+
+-- coset_set n is all of C_{n + 1} ⧸ H n.
+lemma coset_set_univ (n : ℕ) : coset_set n = Set.univ := by
+  -- rw [← Set.univ (α := ((cox_grp (n + 1)) ⧸ (H n)))]
+  apply Set.eq_univ_of_forall
+  exact univ_helper n
+
+
+-- The index of H n in C_{n + 1} is at most n + 2.
+lemma H_index (n : ℕ) : (H n).index ≤ n + 2 := by
+  rw [Subgroup.index_eq_card, ← Nat.card_univ, ← coset_set_univ]
+  exact coset_set_card n
