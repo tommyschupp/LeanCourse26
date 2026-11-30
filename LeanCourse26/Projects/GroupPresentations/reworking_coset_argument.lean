@@ -385,7 +385,7 @@ example (n : ℕ) : n.factorial * (n + 1) = (n + 1).factorial := by
   rw [Nat.mul_comm]
   exact Eq.symm (Nat.factorial_succ n)
 
-
+-- This says that C_n is always a finite group with cardinality at most (n + 1)!
 lemma cox_grp_card (n : ℕ) : (Finite (cox_grp n)) ∧ (Nat.card (cox_grp n) ≤ Nat.factorial (n + 1))
   := by
   induction n with
@@ -423,3 +423,26 @@ lemma cox_grp_card (n : ℕ) : (Finite (cox_grp n)) ∧ (Nat.card (cox_grp n) �
     constructor
     · exact Nat.finite_of_card_ne_zero hnfin
     · assumption
+
+
+
+#check Phi_surj
+
+lemma C₄_card : Nat.card C₄ ≤ Nat.card S₅ := by
+  have hc4 : C₄ = cox_grp 4 := rfl
+  rw [hc4]
+  rw [S₅_card]
+  grw [(cox_grp_card 4).2]
+
+-- lemma C₄_fin_prop : Finite (cox_grp 4) := (cox_grp_card 4).1
+
+instance C₄_fin : Finite C₄ := (cox_grp_card 4).1
+
+noncomputable instance C₄_finty : Fintype C₄ := Fintype.ofFinite C₄
+
+lemma Phi_bij : Function.Bijective Phi := by
+  apply fin_grp_surj Phi Phi_surj C₄_card
+
+
+-- Exquivalence of C₄ and S₅!!
+noncomputable def C₄_equiv_S₅ : C₄ ≃* S₅ := fin_grp_surj_equiv Phi Phi_surj C₄_card
