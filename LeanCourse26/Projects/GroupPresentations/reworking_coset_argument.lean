@@ -304,11 +304,25 @@ lemma coset_set_card_helper (n : ℕ) : Nat.card (Set.range (coset_fun n)) ≤ n
   exact Finite.card_range_le (coset_fun n)
 
 
+lemma coset_set_card_helper' (n : ℕ) : Nat.card (Set.range (coset_fun n)) ≠ 0 := by
+  have hn : Nat.card (Fin (n + 1)) ≠ 0 := by
+    rw [Nat.card_fin (n + 1)]
+    omega
+  rw [Nat.card_range_of_injective]
+  assumption
+
+
 -- There's some weirdness with this singleton set so I split it into this separate case
 lemma coset_set_card_helper_2 (n : ℕ) :
   Nat.card ({(coset_quot n 1 : ((cox_grp (n + 1)) ⧸ (H n)))} : Set ((cox_grp (n + 1)) ⧸ (H n))) = 1
   := by
   exact Nat.card_unique
+
+lemma coset_set_card_helper_2' (n : ℕ) :
+  Nat.card ({(coset_quot n 1 : ((cox_grp (n + 1)) ⧸ (H n)))} : Set ((cox_grp (n + 1)) ⧸ (H n))) ≠ 0
+  := by
+  rw [coset_set_card_helper_2 n]
+  omega
 
 
 lemma coset_set_card (n : ℕ) : Nat.card (coset_set n) ≤ n + 2 := by
@@ -317,6 +331,17 @@ lemma coset_set_card (n : ℕ) : Nat.card (coset_set n) ≤ n + 2 := by
   rw [coset_set_card_helper_2 n]
   have h := coset_set_card_helper n
   linarith
+
+lemma coset_set_card_ne_0 (n : ℕ) : (Nat.card (coset_set n)) ≠ 0 := by
+  rw [Nat.card_ne_zero]
+  constructor
+  · unfold coset_set
+    rw [Set.nonempty_coe_sort]
+    grw [← Set.subset_union_right]
+    apply Set.singleton_nonempty
+  · apply Finite.Set.finite_union
+
+
 
 
 /-
@@ -346,19 +371,55 @@ lemma coset_set_univ (n : ℕ) : coset_set n = Set.univ := by
 
 
 -- The index of H n in C_{n + 1} is at most n + 2.
-lemma H_index (n : ℕ) : (H n).index ≤ n + 2 := by
+lemma H_index (n : ℕ) : ((H n).index ≠ 0) ∧ ((H n).index ≤ n + 2) := by
   rw [Subgroup.index_eq_card, ← Nat.card_univ, ← coset_set_univ]
-  exact coset_set_card n
+  constructor
+  · exact coset_set_card_ne_0 n
+  · exact coset_set_card n
 
 
-#check triv_cox_card
+#check triv_cox_card    -- The base case for below induction
 
 
-lemma cox_grp_card (n : ℕ) : Nat.card (cox_grp n) ≤ Nat.factorial (n + 1) := by
+example (n : ℕ) : n.factorial * (n + 1) = (n + 1).factorial := by
+  rw [Nat.mul_comm]
+  exact Eq.symm (Nat.factorial_succ n)
+
+
+lemma cox_grp_card (n : ℕ) : (Finite (cox_grp n)) ∧ (Nat.card (cox_grp n) ≤ Nat.factorial (n + 1))
+  := by
   induction n with
   | zero =>
+    have h := triv_cox_card
     simp
     rw [Nat.le_one_iff_eq_zero_or_eq_one]
-    right
-    exact triv_cox_card
-  | succ n _ => sorry
+    constructor
+    swap
+    · right
+      assumption
+    · apply Nat.finite_of_card_ne_zero
+      omega
+  | succ n ih =>
+    have h := Subgroup.card_mul_index (H n)
+    have hcfg := ih.1
+    have hHfin : Finite (H n) := by
+      rw [show H n = (cox_incl n).range from rfl]
+      apply Finite.of_surjective (MonoidHom.rangeRestrict (cox_incl n))
+      exact MonoidHom.rangeRestrict_surjective (cox_incl n)
+    have hHc : Nat.card (H n) ≤ Nat.card (cox_grp n) := by
+      apply Nat.card_le_card_of_surjective (MonoidHom.rangeRestrict (cox_incl n))
+      exact MonoidHom.rangeRestrict_surjective (cox_incl n)
+    have hHcf : Nat.card (H n) ≤ (n + 1).factorial := by linarith
+    have hnc : Nat.card (cox_grp (n + 1)) ≤ (n + 1 + 1).factorial := by
+      rw [← Subgroup.card_mul_index (H n)]
+      grw [hHcf, (H_index n).2]
+      nth_rw 1 [← one_add_one_eq_two]
+      rw [← Nat.add_assoc, Nat.mul_comm, ← Nat.factorial_succ]
+    have hnfin : Nat.card (cox_grp (n + 1)) ≠ 0 := by
+      rw [← Subgroup.card_mul_index (H n), Nat.mul_ne_zero_iff]
+      constructor
+      · exact Ne.symm (NeZero.ne' (Nat.card ↥(H n)))
+      · exact (H_index n).1
+    constructor
+    · exact Nat.finite_of_card_ne_zero hnfin
+    · assumption
