@@ -304,12 +304,12 @@ lemma coset_set_card_helper (n : ℕ) : Nat.card (Set.range (coset_fun n)) ≤ n
   exact Finite.card_range_le (coset_fun n)
 
 
-lemma coset_set_card_helper' (n : ℕ) : Nat.card (Set.range (coset_fun n)) ≠ 0 := by
-  have hn : Nat.card (Fin (n + 1)) ≠ 0 := by
-    rw [Nat.card_fin (n + 1)]
-    omega
-  rw [Nat.card_range_of_injective]
-  assumption
+-- lemma coset_set_card_helper' (n : ℕ) : Nat.card (Set.range (coset_fun n)) ≠ 0 := by
+--   have hn : Nat.card (Fin (n + 1)) ≠ 0 := by
+--     rw [Nat.card_fin (n + 1)]
+--     omega
+--   rw [Nat.card_range_of_injective]
+--   assumption
 
 
 -- There's some weirdness with this singleton set so I split it into this separate case
@@ -426,6 +426,8 @@ lemma cox_grp_card (n : ℕ) : (Finite (cox_grp n)) ∧ (Nat.card (cox_grp n) �
 
 
 
+
+/-
 #check Phi_surj
 
 lemma C₄_card : Nat.card C₄ ≤ Nat.card S₅ := by
@@ -446,3 +448,4 @@ lemma Phi_bij : Function.Bijective Phi := by
 
 -- Exquivalence of C₄ and S₅!!
 noncomputable def C₄_equiv_S₅ : C₄ ≃* S₅ := fin_grp_surj_equiv Phi Phi_surj C₄_card
+-/

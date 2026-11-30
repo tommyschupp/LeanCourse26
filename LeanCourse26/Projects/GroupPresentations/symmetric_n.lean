@@ -279,6 +279,7 @@ lemma F_resp_rels {n : ℕ} (hn : n > 0) :
         have hab' : casted_a ≠ casted_b_plus_1 := by
           unfold casted_a casted_b_plus_1
           rw [caster_val (n-1) a, caster_val (n-1) b] at h3
+
           rw [Fin.ne_iff_vne]
           simp at h3
           simp

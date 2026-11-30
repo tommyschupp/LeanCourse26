@@ -1,4 +1,18 @@
-import LeanCourse26.Projects.GroupPresentations.symmetric_5
+-- import LeanCourse26.Projects.GroupPresentations.symmetric_5
+import Mathlib.GroupTheory.Coxeter.Basic    -- Coxeter groups
+import Mathlib.LinearAlgebra.Matrix.Notation-- Matrices, needed for defining Coxeter groups
+import Mathlib.Data.Finite.Perm             -- Cardinality of S_n
+import Mathlib.Algebra.Group.End            -- Symmetric group stuff
+import Mathlib.Logic.Equiv.Basic            -- Transpositions represented by swap
+import Mathlib.GroupTheory.OrderOfElement   -- Computing order of element
+import Mathlib.GroupTheory.Perm.Support     -- Dealing with permutations
+import Mathlib.GroupTheory.Perm.Cycle.Type  -- Dealing with three cycles
+import Mathlib.Logic.Equiv.Basic            -- More permutation stuff
+import Mathlib.Data.Set.Disjoint            -- For disjoint sets stuff
+import Mathlib.GroupTheory.Perm.Cycle.Basic -- Helps with transpositions
+import Mathlib.Data.Fin.Basic               -- For dealing with Fin
+-- import Mathlib.Basic.Logic.Basic            -- For dealing with ¬
+import Mathlib.Data.Nat.Factorial.Basic     -- Factorials
 
 #click_suggestions
 

@@ -41,7 +41,7 @@ lemma S₅_card : Nat.card S₅ = 5! := by
 
 
 -- Swaps satisfy first relation of Coxeter group, check below there might be easier way to do
-lemma swap_order (a b : (Fin 5)) (h : a ≠ b) : orderOf (swap a b) = 2 := by
+lemma swap_order_5 (a b : (Fin 5)) (h : a ≠ b) : orderOf (swap a b) = 2 := by
   have hs : (swap a b).IsSwap := by
     rwa [Perm.swap_isSwap_iff]
   exact Perm.IsSwap.orderOf hs
@@ -68,7 +68,7 @@ lemma swap_order (a b : (Fin 5)) (h : a ≠ b) : orderOf (swap a b) = 2 := by
 
 
 -- Maybe would like to remove the a ≠ b and c ≠ d assumptions
-lemma disj_swap_comm {a b c d : (Fin 5)} (hab : a ≠ b) (hcd : c ≠ d) (hac : a ≠ c) (had : a ≠ d)
+lemma disj_swap_comm_5 {a b c d : (Fin 5)} (hab : a ≠ b) (hcd : c ≠ d) (hac : a ≠ c) (had : a ≠ d)
   (hbc : b ≠ c) (hbd : b ≠ d) :
   (swap a b) * (swap c d) = (swap c d) * (swap a b) := by
   -- intro h
@@ -101,19 +101,19 @@ lemma disj_swap_comm {a b c d : (Fin 5)} (hab : a ≠ b) (hcd : c ≠ d) (hac : 
 
 
 -- Swaps satisfy third relation of Coxeter group
-lemma disj_swap_ord {a b c d : (Fin 5)} (hab : a ≠ b) (hcd : c ≠ d) (hac : a ≠ c) (had : a ≠ d)
+lemma disj_swap_ord_5 {a b c d : (Fin 5)} (hab : a ≠ b) (hcd : c ≠ d) (hac : a ≠ c) (had : a ≠ d)
   (hbc : b ≠ c) (hbd : b ≠ d) :
   ((swap a b) * (swap c d)) ^ 2 = 1 := by
   -- intro h
   -- obtain ⟨hab, hcd, hac, had, hbc, hbd⟩ := h
   rw [sq, mul_assoc, ← mul_assoc (swap c d) (swap a b) (swap c d)]
-  rw [disj_swap_comm hcd hab hac.symm hbc.symm had.symm hbd.symm, mul_swap_mul_self,
+  rw [disj_swap_comm_5 hcd hab hac.symm hbc.symm had.symm hbd.symm, mul_swap_mul_self,
     swap_mul_self]
 
 
 
 -- Swaps satisfy second relation of Coxeter group
-lemma adj_swap_ord_neq {a b c : (Fin 5)} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+lemma adj_swap_ord_neq_5 {a b c : (Fin 5)} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
   ((swap a b) * (swap b c)) ^ 3 = 1 := by
   -- have : Perm.support_swap_mul_swap
   -- obtain ⟨hab, hac, hbc⟩ := h
@@ -127,12 +127,12 @@ lemma adj_swap_ord_neq {a b c : (Fin 5)} (hab : a ≠ b) (hac : a ≠ c) (hbc : 
 
 
 -- These are the minimal assumptions we need for later
-lemma adj_swap_ord {a b c : (Fin 5)} (hab : a ≠ b) (hbc : b ≠ c) :
+lemma adj_swap_ord_5 {a b c : (Fin 5)} (hab : a ≠ b) (hbc : b ≠ c) :
   ((swap a b) * (swap b c)) ^ 3 = 1 := by
   by_cases hac : a = c
   · rw[hac, swap_comm, swap_mul_self]
     simp
-  · exact adj_swap_ord_neq hab hac hbc
+  · exact adj_swap_ord_neq_5 hab hac hbc
 
 
 
@@ -301,7 +301,7 @@ lemma F_resp_rels : ∀ r ∈ C₄_matrix.relationsSet, (FreeGroup.lift F) r = 1
         exact Fin.ne_of_val_ne h1
       have hbb' : caster b ≠ (caster b) + 1 := by
         simp
-      exact adj_swap_ord hab2 hbb'
+      exact adj_swap_ord_5 hab2 hbb'
     · by_cases h3 : a.val = b.val + 1
       · simp [h3] at hab        -- whereas here h1 and h2 are not necessary here
         rw [← hab, MonoidHom.map_pow, MonoidHom.map_mul, FreeGroup.lift_apply_of,
@@ -313,7 +313,7 @@ lemma F_resp_rels : ∀ r ∈ C₄_matrix.relationsSet, (FreeGroup.lift F) r = 1
         have hab2 : caster a ≠ caster b := by
           simp
           exact Fin.ne_of_val_ne h1
-        exact adj_swap_ord ha'a hab2
+        exact adj_swap_ord_5 ha'a hab2
       · simp[h1, h2, h3] at hab
         rw [← hab, MonoidHom.map_pow, MonoidHom.map_mul, FreeGroup.lift_apply_of,
           FreeGroup.lift_apply_of]
@@ -336,7 +336,7 @@ lemma F_resp_rels : ∀ r ∈ C₄_matrix.relationsSet, (FreeGroup.lift F) r = 1
           exact Fin.ne_of_val_ne h2
           have ha : (caster a).val < 4 := by simp
           exact Fin.castSucc_lt_castSucc_iff.mp ha
-        exact disj_swap_ord haa' hbb' hab2 hab' ha'b ha'b'
+        exact disj_swap_ord_5 haa' hbb' hab2 hab' ha'b ha'b'
 
       -- have hab' : caster a ≠ (caster b) + 1 := by
       --   rw [caster_val a, caster_val b] at h2
