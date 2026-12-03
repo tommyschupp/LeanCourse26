@@ -120,22 +120,106 @@ example { x y : ℝ} (h : x ≤ y) : ¬y ≤ x → x ≠ y := by
 section conjugate
 
 /- Define the conjugate of a subgroup, as the elements of the form `xhx⁻¹` for `h ∈ H`. -/
-def conjugate (x : G) (H : Subgroup G) : Subgroup G :=
-  sorry
+def conjugate (x : G) (H : Subgroup G) : Subgroup G where
+  carrier := {g : G | ∃ h : H , g = MulAut.conj x (↑h)}
+  mul_mem' := by {
+    intro a b ha hb
+    rw [Set.mem_ofPred] at ha hb
+    obtain ⟨a', ha'⟩ := ha
+    obtain ⟨b', hb'⟩ := hb
+    rw [Set.mem_ofPred]
+    use a' * b'
+    rw [ha', hb']
+    simp
+  }
+  one_mem' := by {
+    rw [Set.mem_ofPred]
+    use 1
+    simp
+  }
+  inv_mem' := by {
+    intro a ha
+    rw[Set.mem_ofPred]
+    obtain ⟨a', ha'⟩ := ha
+    use a'⁻¹
+    rw[ha']
+    group
+    simp
+    rw [← Monoid.mul_assoc]
+  }
+
 
 -- Characterise normal subgroups in terms of your definition.
-example {H : Subgroup G} : H.Normal ↔ sorry := by
-  sorry
+example {H : Subgroup G} : H.Normal ↔ (∀ x : G, (conjugate x H) = H) := by
+  constructor
+  · intro hH x
+    rw [normal_iff_map_conj_eq] at hH
+    specialize hH x
+    rw [← mem_normalizer_iff_map_conj_eq, mem_normalizer_iff] at hH
+    ext h
+    unfold conjugate
+    simp
+    constructor
+    · intro hhconj
+      obtain ⟨w, hw⟩ := hhconj
+      specialize hH w
+      rw[←hw.2] at hH
+      exact hH.1 hw.1
+    · intro hhH
+      use x⁻¹ * h * x
+      have hinvconjh : x⁻¹ * h * x ∈ H := by {
+      specialize hH (x⁻¹ * h * x)
+      group at hH
+      simp at hH
+      exact hH.2 hhH
+    }
+      rw [← mul_assoc, mul_inv_cancel_left, mul_inv_cancel_right]
+      exact ⟨hinvconjh, rfl⟩
+  · intro hH
+    rw [normal_iff_map_conj_eq]
+    intro g
+    ext h
+    constructor
+    · intro hh
+      specialize hH g
+      rw [mem_map] at hh
+      obtain ⟨x, hx⟩ := hh
+      have hhconjH : h ∈ conjugate g H := by {
+        unfold conjugate
+        simp
+        use x
+        simp at hx
+        exact ⟨hx.1, hx.2.symm⟩
+      }
+      rw [hH] at hhconjH
+      exact hhconjH
+    · intro hh
+      rw [mem_map]
+      simp
+      specialize hH g
+      rw [← hH] at hh
+      unfold conjugate at hh
+      simp at hh
+      obtain ⟨a, ha⟩ := hh
+      use a
+      exact ⟨ha.1, ha.2.symm⟩
+
+
+
 
 /- Prove the following lemmas. In the language of group action (next Tuesday), they prove that
 a group acts on its own subgroups by conjugation. -/
 
 lemma conjugate_one (H : Subgroup G) : conjugate 1 H = H := by
-  sorry
+  ext x
+  unfold conjugate
+  simp
 
 lemma conjugate_mul (x y : G) (H : Subgroup G) :
     conjugate (x * y) H = conjugate x (conjugate y H) := by
-  sorry
+  ext a
+  unfold conjugate
+  simp
 
 end conjugate
 
@@ -150,30 +234,72 @@ variable {G : AddSubgroup ℚ}
 
 -- In the proof we will consider the following subgroup, consisting of all `n`-fold multiples
 -- of rational numbers.
-def multiple (n : ℕ) : AddSubgroup ℚ :=
-  sorry
+
+def multiple (n : ℕ) : AddSubgroup ℚ where
+  carrier := {q : ℚ | ∃ p : ℚ , n * p = q}
+  add_mem' := by {
+    intro a b ha hb
+    rw [Set.mem_ofPred] at ha hb
+    obtain ⟨pa, hpa⟩ := ha
+    obtain ⟨pb, hpb⟩ := hb
+    rw [←hpa, ←hpb, ← Rat.mul_add]
+    use pa + pb
+  }
+  zero_mem' := by {
+    simp
+  }
+  neg_mem' := by {
+    intro x hx
+    rw [Set.mem_ofPred]
+    rw [Set.mem_ofPred] at hx
+    obtain ⟨p, hp⟩ := hx
+    use -p
+    rw [←hp, ← Rat.mul_neg]
+  }
 
 -- If your definition above is correct, this proof is true by rfl.
-lemma mem_multiple_iff (n : ℕ) (q : ℚ) : q ∈ multiple n ↔ ∃ r, n * r = q := by sorry
+lemma mem_multiple_iff (n : ℕ) (q : ℚ) : q ∈ multiple n ↔ ∃ r, n * r = q := by
+  rfl
 
 -- The next lemma is a general fact from group theory: use mathlib to find the right lemma.
 -- Hint: it's similar to `Subgroup.pow_index_mem`.
 
 -- One approach: do `#check Subgroup.pow_index_mem`, go to definition and find the additive version.
+#check Subgroup.pow_index_mem
 #check AddSubgroup.nsmul_index_mem
 
 lemma step1 {n : ℕ} (hG : G.index = n) (q : ℚ) : n • q ∈ G := by
-  sorry
+  rw [← hG]
+  apply AddSubgroup.nsmul_index_mem
+
 
 lemma step2 {n : ℕ} (hG : G.index = n) : multiple n ≤ G := by
-  sorry
+  intro x hx
+  rw [mem_multiple_iff] at hx
+  obtain ⟨r, hr⟩ := hx
+  rw [← hr]
+  apply step1 hG
 
 lemma step3 {n : ℕ} (hn : n ≠ 0) : multiple n = ⊤ := by
-  sorry
+  ext x
+  constructor
+  · simp
+  · intro hx
+    rw [mem_multiple_iff]
+    use x / n
+    rw [mul_div_cancel₀]
+    rw [Nat.cast_ne_zero]
+    exact hn
+
+
 
 -- The goal of this exercise: (ℚ, +) has no non-trivial subgroups of finite index.
 example (hG : G.index ≠ 0) : G = ⊤ := by
-  sorry
+  have h1 : multiple G.index ≤ G := by apply step2 rfl
+  have h2 : multiple G.index = ⊤ := by apply step3 hG
+  rw [h2, top_le_iff] at h1
+  exact h1
+
 
 end
 
@@ -192,15 +318,43 @@ lemma add_pow_eq_pow_add_pow (x y : R) : (x + y) ^ p = x ^ p + y ^ p := by
   have hp' : p.Prime := hp.out
   -- `Finset.Ioo a b` is the finite set `{n | a < n < b }`.
   have range_eq_insert_Ioo : range p = insert 0 (Ioo 0 p) := by
-    sorry
+    ext a
+    simp
+    constructor
+    · intro ha
+      by_cases haa : a = 0
+      · left
+        exact haa
+      · right
+        rw [Nat.pos_iff_ne_zero]
+        rw [← ne_eq] at haa
+        exact ⟨haa, ha⟩
+    · intro ha
+      rcases ha with h1 | h2
+      · rw [h1]
+        apply pos_of_neZero
+      · exact h2.2
   have dvd_choose : ∀ i ∈ Ioo 0 p, p ∣ Nat.choose p i := by
-    sorry
+    intro i hi
+    rw [mem_Ioo, Nat.pos_iff_ne_zero] at hi
+    grw [← Prime.dvd_choose_self]
+    · apply hp'
+    · apply hi.1
+    · apply hi.2
   have : ∑ i ∈ Ioo 0 p, x ^ i * y ^ (p - i) * Nat.choose p i = 0 :=
     calc
      _ =  ∑ i ∈ Ioo 0 p, x ^ i * y ^ (p - i) * 0 := by
-       sorry
+       {
+          simp
+          apply sum_eq_zero
+          intro i hi
+          specialize dvd_choose i hi
+          rw [dvd_iff_mod_eq_zero] at dvd_choose
+          rw [CharP.cast_eq_mod, dvd_choose, ← nsmul_eq_mul', zero_nsmul]
+       }
      _ = 0 := by
-       sorry
-  sorry
+       simp_rw [Semiring.mul_zero]
+       rw [sum_const_zero]
+  apply add_pow_char
 
 end frobenius
