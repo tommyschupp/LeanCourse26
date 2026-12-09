@@ -303,7 +303,8 @@ noncomputable def cox_equiv_sym (n : ℕ) : cox_grp n ≃* sym_grp (n + 1) :=
   fin_grp_surj_equiv (Phi n) (Phi_surj n) (cox_card_le_sym n)
 
 
-
+-- This equivalence doesn't rely on any sorry's:
+#print axioms cox_equiv_sym
 
 
 

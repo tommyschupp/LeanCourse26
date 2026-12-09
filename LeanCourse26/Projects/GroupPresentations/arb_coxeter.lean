@@ -76,14 +76,21 @@ abbrev cox_grp (n : ℕ) : Type := CoxeterMatrix.Group (cox_mat n)
 #eval cox_mat_temp 0
 
 -- Want to define function cox_grp n → cox_grp n+1, do this using PresentedGroup.map
--- The definition using "fun n ↦ Fin.castLE (by decide) n" as in symmetric.lean didn't work
+
+-- This definition just makes stuff easier later
 abbrev succ_cast (n : ℕ) : Fin n → Fin (n+1) := Fin.castSucc
 
 abbrev free_cast (n : ℕ) : FreeGroup (Fin n) →* FreeGroup (Fin (n+1)) := FreeGroup.map (succ_cast n)
 
 
+-- lemma free_cast_helper_pow {n : ℕ} (i j : Fin n) : (cox_mat_temp n) i j =
+--   (cox_mat_temp (n+1)) (succ_cast n i) (succ_cast n j) := by
+--   simp    -- simp might be the goat
+
+
+
 lemma free_cast_helper_pow {n : ℕ} (i j : Fin n) : (cox_mat_temp n) i j =
-  (cox_mat_temp (n+1)) (succ_cast n i) (succ_cast n j) := by
+  (cox_mat_temp (n+1)) (i.castSucc) (j.castSucc) := by
   simp    -- simp might be the goat
 
 
@@ -132,7 +139,8 @@ lemma free_cast_resp_rels (n : ℕ) :
     show (cox_mat (n+1)).relation =
      fun i i' ↦ (FreeGroup.of i * FreeGroup.of i') ^ (cox_mat (n+1)).M i i' from rfl]
   simp only [Set.mem_range, Prod.exists]
-  use succ_cast n a, succ_cast n b
+  -- use succ_cast n a, succ_cast n b
+  use a.castSucc, b.castSucc
   rw [free_cast_helper_pow a b]
 
   -- have hex : ∃ (y : (Fin n) × (Fin n)),
@@ -294,7 +302,8 @@ open scoped Pointwise   -- Interprets a • (H : Set G) as the coset aH in a gro
 #check FreeGroup.map
 
 -- The map C_n → C_{n+1} sends s_i ↦ s_i
-lemma cox_incl_gen_to_gen {n : ℕ} (i : Fin n) : cox_incl n (gen i) = gen ((succ_cast n) i)
+-- lemma cox_incl_gen_to_gen {n : ℕ} (i : Fin n) : cox_incl n (gen i) = gen ((succ_cast n) i)
+lemma cox_incl_gen_to_gen {n : ℕ} (i : Fin n) : cox_incl n (gen i) = gen (i.castSucc)
   := by
   -- cox_incl is defined using free_cast which is defined using succ_cast so maybe this will help
   -- have h : gen (succ_helper i.isLt) = gen (succ_cast n i).isLt := by

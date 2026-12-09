@@ -47,14 +47,14 @@ abbrev H (n : ℕ): Subgroup (cox_grp (n + 1)) := cox_incl_img n
 abbrev coset_quot (n : ℕ) : cox_grp (n + 1) → (cox_grp (n + 1)) ⧸ (H n) := QuotientGroup.mk
 
 -- For i ≤ n-1 we have s_i ∈ H
-lemma gen_in_H {n : ℕ} (i : Fin n) : gen (succ_cast n i) ∈ H n := by
+lemma gen_in_H {n : ℕ} (i : Fin n) : gen i.castSucc ∈ H n := by
   rw [show H n = (cox_incl n).range from rfl]
   simp
   use (gen i)
   exact cox_incl_gen_to_gen i
 
 -- For i ≤ n-1 we have s_i • H = H
-lemma gen_H_eq_H {n : ℕ} (i : Fin n): (coset_quot n) (gen (succ_cast n i)) =
+lemma gen_H_eq_H {n : ℕ} (i : Fin n): (coset_quot n) (gen i.castSucc) =
   coset_quot n 1 := by
   unfold coset_quot
   rw [QuotientGroup.eq, mul_one, ← rel_1_self_inv]
@@ -277,6 +277,7 @@ lemma ind_inv_mul_cancel (n : ℕ) {x y : FreeGroup (Fin (n + 1))} (hx : x ∈ S
   exact ind_mul_left n hx
 
 
+-- Trick to convert proof in which you induct on the word length in the generators
 lemma free_in_coset_set {n : ℕ} (x : FreeGroup (Fin (n + 1))) :
   in_coset_set (free_quot (n + 1) x) := by
   have hx : x ∈ Subgroup.closure (Set.range FreeGroup.of) := by
