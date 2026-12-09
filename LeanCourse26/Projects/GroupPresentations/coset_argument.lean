@@ -46,14 +46,15 @@ open Pointwise      -- For using • to represent left cosets
 abbrev H (n : ℕ): Subgroup (cox_grp (n + 1)) := cox_incl_img n
 
 -- For i ≤ n-1 we have s_i ∈ H
-lemma gen_in_H {n : ℕ} (i : Fin n) : gen (succ_cast n i) ∈ H n := by
+-- lemma gen_in_H {n : ℕ} (i : Fin n) : gen (succ_cast n i) ∈ H n := by
+lemma gen_in_H {n : ℕ} (i : Fin n) : gen i.castSucc ∈ H n := by
   rw [show H n = (cox_incl n).range from rfl]
   simp
   use (gen i)
   exact cox_incl_gen_to_gen i
 
 -- For i ≤ n-1 we have s_i • H = H
-lemma gen_H_eq_H {n : ℕ} (i : Fin n): (gen (succ_cast n i)) • (H n : Set (cox_grp (n + 1))) =
+lemma gen_H_eq_H {n : ℕ} (i : Fin n): (gen i.castSucc) • (H n : Set (cox_grp (n + 1))) =
   (H n : Set (cox_grp (n + 1))) := by
   apply leftCoset_mem_leftCoset
   exact gen_in_H i
@@ -313,8 +314,8 @@ noncomputable abbrev coset_set_map (n : ℕ) : coset_set n → (cox_grp (n + 1))
     -- obtain ⟨y, hy⟩ := hxcs
 
 
-lemma coset_set_map_surj (n : ℕ) : Function.Surjective (coset_set_map n) := by
-  sorry
+-- lemma coset_set_map_surj (n : ℕ) : Function.Surjective (coset_set_map n) := by
+--   sorry
 
 
 
