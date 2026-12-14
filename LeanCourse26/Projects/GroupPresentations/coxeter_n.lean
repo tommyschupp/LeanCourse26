@@ -3,7 +3,7 @@ import Mathlib.Data.Finite.Perm             -- for linarith tactic and working w
 
 #click_suggestions
 
-
+#check CoxeterMatrix.Group
 
 /-
 In the section below we define the Coxeter group
@@ -73,7 +73,7 @@ abbrev cox_grp (n : ℕ) : Type := CoxeterMatrix.Group (cox_mat n)
 
 #eval cox_mat_temp 3
 
-
+∏
 
 /-
 We want to bound the size of the Coxeter group. Specifically we want to show that |C_n| ≤ (n+1)!

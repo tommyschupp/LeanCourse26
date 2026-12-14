@@ -253,7 +253,7 @@ lemma cox_card_le_sym (n : ℕ) : Nat.card (cox_grp n) ≤ Nat.card (sym_grp (n 
   exact (cox_grp_card n).2
 
 
--- C_n is a finite group
+-- C_n is a finite group.
 instance cox_grp_fin (n : ℕ) : Finite (cox_grp n) := (cox_grp_card n).1
 
 
