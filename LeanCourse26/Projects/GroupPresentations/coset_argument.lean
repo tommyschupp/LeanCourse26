@@ -32,6 +32,7 @@ PresentedGroup.induction_on.
 
 TO DO:
 can clean up the ind_mul_left proof at the very least using rcases instead of nested by_cases
+Could maybe change coset_rep h i = s_i * ... * s_{n-1}. that might also clean things up
 -/
 
 
