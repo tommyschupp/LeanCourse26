@@ -29,6 +29,9 @@ The strategy will be to show that every left coset is H or of the form P_i • H
 This will be done by induction on word length. We will show this in the free group on the generators
 using Subgroup.closure_induction_left, then transfer this to the Coxeter group using
 PresentedGroup.induction_on.
+
+TO DO:
+can clean up the ind_mul_left proof at the very least using rcases instead of nested by_cases
 -/
 
 
