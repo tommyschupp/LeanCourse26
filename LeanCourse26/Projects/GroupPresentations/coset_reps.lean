@@ -24,6 +24,7 @@ lemma coset_rep_helper {n i : ℕ} (h : i < n) (h' : 0 < i) : (n - 1 - i < n) :=
 -- The function sending i ↦ s_i * ... * s_n.
 -- For legibility of comments below, denote this product P_i.
 -- This is how we enumerate the representatives of the left cosets of the image of the inclusion.
+-- The product is defined this way because products in non-abelian groups are weird.
 abbrev coset_rep {n : ℕ} (h : 0 < n) : Fin n → cox_grp n
   | ⟨0, _⟩ => gen ⟨n - 1 , by omega⟩
   | ⟨i + 1, H⟩ => gen ⟨n - 1 - (i + 1), (coset_rep_helper H (Nat.succ_pos'))⟩
