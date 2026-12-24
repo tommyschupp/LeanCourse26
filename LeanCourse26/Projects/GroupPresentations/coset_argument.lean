@@ -1,4 +1,4 @@
-import LeanCourse26.Projects.GroupPresentations.coset_reps
+import LeanCourse26.Projects.GroupPresentations.coset_rep
 import Mathlib.GroupTheory.Perm.Cycle.Type  -- For group tactic and useful in symmetric_n.lean
 
 #click_suggestions
@@ -6,10 +6,10 @@ import Mathlib.GroupTheory.Perm.Cycle.Type  -- For group tactic and useful in sy
 #check cox_grp              -- The coxeter group C_n with generators s_0, ..., s_{n-1}
 #check gen                  -- gen i = s_i
 #check coset_rep            -- coset_rep h i = s_{n-i-1} * s_{n-i} * ... * s_{n-1}
-#check coset_case_1         -- j < n - i - 2 then s_j commutes with (coset_rep h i)
-#check coset_case_2         -- coset_rep h (i + 1) = s_{n-i-2} * coset_rep h i
-#check coset_case_3         -- s_{n-j-1} * coset_rep h j = coset_rep h (j-1)
-#check coset_case_4         -- j > n-i-1 then s_j * coset_rep h i = coset_rep h i * s_{j-1}
+#check cr_case_2            -- coset_rep h (i + 1) = s_{n-i-2} * coset_rep h i
+#check cr_case_3            -- s_{n-j-1} * coset_rep h j = coset_rep h (j-1)
+#check cr_case_1            -- j < n - i - 2 then s_j commutes with (coset_rep h i)
+#check cr_case_4            -- j > n-i-1 then s_j * coset_rep h i = coset_rep h i * s_{j-1}
 
 #check leftCoset_mem_leftCoset  -- if a ∈ H ≤ G then aH = H
 #check cox_incl                 -- the map C_n → C_{n+1}
@@ -29,10 +29,6 @@ The strategy will be to show that every left coset is H or of the form P_i • H
 This will be done by induction on word length. We will show this in the free group on the generators
 using Subgroup.closure_induction_left, then transfer this to the Coxeter group using
 PresentedGroup.induction_on.
-
-TO DO:
-can clean up the ind_mul_left proof at the very least using rcases instead of nested by_cases
-Could maybe change coset_rep h i = s_i * ... * s_{n-1}. that might also clean things up
 -/
 
 
@@ -83,7 +79,7 @@ lemma eq_pred_succ {n : ℕ} {i : Fin (n + 1)} (h : i.val ≠ n) :
 
 -- Map sending i ↦ P_i • H
 abbrev coset_fun (n : ℕ) : Fin (n + 1) → (cox_grp (n + 1)) ⧸ (H n) :=
-  (coset_quot n) ∘ (coset_rep (by omega))
+  (coset_quot n) ∘ (coset_rep)
 
 
 -- The set of all possible left cosets of H. It is {H, P_0 • H, ..., P_n • H}.
@@ -117,6 +113,45 @@ abbrev in_coset_set {n : ℕ} (x : cox_grp (n + 1)) : Prop :=
   QuotientGroup.mk x ∈ coset_set n
 
 
+-- Enumerating what in_coset_set means, helpful later
+lemma coset_set_cases (n : ℕ) (x : cox_grp (n + 1)) : in_coset_set x →
+  (coset_quot n x ∈ Set.range (coset_fun n)) ∨ (coset_quot n x = coset_quot n 1) := by
+  intro hx
+  exact Or.symm (Or.symm hx)
+
+
+lemma ics_mul_help {n : ℕ} {x y : cox_grp (n + 1)} (z : cox_grp (n + 1))
+  (h : coset_quot n x = coset_quot n y) :
+  coset_quot n (z * x) = coset_quot n (z * y) := by
+  simp
+  assumption
+
+
+-- Helper for evaluating in_coset_set on products
+lemma ics_implies {n : ℕ} {x y z : cox_grp (n + 1)} (h : coset_quot n x = coset_quot n y) :
+  in_coset_set (z * x) → in_coset_set (z * y) := by
+  intro hzx
+  have hcase := coset_set_cases n
+  specialize hcase (z * x) hzx
+  obtain h1 | h2 := hcase
+  swap
+  · rw [ics_mul_help z h] at h2
+    right
+    assumption
+  · rw [ics_mul_help z h] at h1
+    left
+    assumption
+
+
+-- Making the previous lemma an iff
+lemma ics_iff {n : ℕ} {x y z : cox_grp (n + 1)} (h : coset_quot n x = coset_quot n y) :
+  in_coset_set (z * x) ↔ in_coset_set (z * y) := by
+  constructor
+  . exact ics_implies h
+  · exact ics_implies h.symm
+
+
+-- The one case necessary for subgroup induction
 -- Let Q denote the quotient map from the free group to C_{n+1}.
 -- This says Q 1 satisfies in_coset_set.
 lemma ind_one (n : ℕ) : in_coset_set (free_quot (n + 1) 1) := by
@@ -129,144 +164,72 @@ lemma ind_one (n : ℕ) : in_coset_set (free_quot (n + 1) 1) := by
 -- in_coset_set for any free group generator i.
 lemma ind_mul_left (n : ℕ) {x y : FreeGroup (Fin (n + 1))} (hx : x ∈ Set.range FreeGroup.of) :
   in_coset_set (free_quot (n + 1) y) → in_coset_set (free_quot (n + 1) (x * y)) := by
-  have hn1 : 0 < n + 1 := by omega
+  have hn1 : 0 < n + 1 := Nat.zero_lt_succ n
   simp at hx
   obtain ⟨i, hi⟩ := hx
   intro hics
   rw [MonoidHom.map_mul, ← hi, free_quot_to_gen]
-  apply Set.mem_or_mem_of_mem_union at hics
+  apply coset_set_cases at hics
   obtain hPi | hH := hics
   swap
-  · rw [Set.mem_singleton_iff] at hH
-    by_cases hival : i.val = n
-    swap
-    · simp only [in_coset_set, coset_set]
-      right
-      rw [Set.mem_singleton_iff, QuotientGroup.mk_mul_of_mem]
-      · rw[eq_pred_succ hival]
-        exact gen_H_eq_H ⟨i.val, by omega⟩
-      · have hH' := hH.symm
-        rwa [QuotientGroup.eq, inv_one, one_mul] at hH'
-    · have hin : i = ⟨n, by omega⟩ := Fin.eq_mk_iff_val_eq.mpr hival
-      have hn1 : 0 < n + 1 := by omega
-      have hcr : coset_rep hn1 ⟨0, by omega⟩ = gen i := by
-        rw [coset_rep, hin]
-        rw! [Nat.add_sub_cancel]
-        rfl
+  · symm at hH
+    rw [QuotientGroup.eq, inv_one, one_mul] at hH
+    simp
+    by_cases hi : i.val ≠ n
+    · right
+      rw [QuotientGroup.mk_mul_of_mem (gen i) hH, QuotientGroup.eq, mul_one, ← rel_1_self_inv,
+        eq_pred_succ hi]
+      exact gen_in_H (i.castPred (eq_pred_succ_helper hi))
+    · left
+      rw [not_ne_iff] at hi
+      rw [QuotientGroup.mk_mul_of_mem (gen i) hH]
+      use i
+      apply let_val_congr
+      exact cr_max hi
+  · rw [Set.mem_range] at hPi
+    obtain ⟨z, hz⟩ := hPi
+    unfold coset_fun at hz
+    rw [Function.comp_apply] at hz
+    rw [← ics_iff hz]
+    rcases coset_cases z i with hA | hB | hC | hD     -- This is where the coset_cases come in
+    · rw [Commute.eq]                                 -- Case 1: i < z - 1
+      swap
+      · exact cr_case_1 hA
+      · have hin : i.val ≠ n := by omega
+        have hinl : i ≠ Fin.last n := by
+          rwa [Fin.ne_iff_vne, Fin.val_last]
+        have hrep : coset_quot n (gen i) = coset_quot n 1 := by
+          rw [QuotientGroup.eq, mul_one, ← rel_1_self_inv, eq_pred_succ hin]
+          exact gen_in_H (i.castPred hinl)
+        rw [ics_iff hrep, mul_one]
+        simp
+    · rw [← cr_case_2]                                -- Case 2: i = z - 1
       simp
-      left
-      use ⟨0, by omega⟩
-      rw [hcr, QuotientGroup.mk_mul_of_mem]
-      · have hH' := hH.symm
-        rwa [QuotientGroup.eq, inv_one, one_mul] at hH'
-  · simp at hPi
-    obtain ⟨j, hj⟩ := hPi
-    by_cases hj0 : j = ⟨0, hn1⟩
-    · rw [hj0, coset_rep] at hj
-      rw! [Nat.add_sub_cancel] at hj
-      rw [QuotientGroup.eq, ← rel_1_self_inv] at hj
-      by_cases hin : i = ⟨n, by omega⟩
-      · simp
-        right
-        rw [QuotientGroup.eq, hin]
-        simp only [mul_one]
-        exact (Subgroup.inv_mem_iff (H n)).mpr hj
-      · by_cases hin1 : i = ⟨n-1, by omega⟩
-        · simp
-          left
-          change i = ⟨(n + 1) - 1 - 1, by omega⟩ at hin1
-          use ⟨1, by omega⟩
-          rw [QuotientGroup.eq, coset_rep, mul_inv_rev]
-          rw! [Nat.zero_add]
-          nth_rw 3 [hin1]
-          rw [mul_assoc, ← mul_assoc _ (gen _) (free_quot (n + 1) _), inv_mul_cancel, one_mul,
-            coset_rep]
-          rw! [Nat.add_sub_cancel]
-          rwa [← rel_1_self_inv]
-        · have hival : i.val < (n + 1) - j.val - 2 := by
-            apply Fin.val_ne_of_ne at hin
-            rw [Fin.val_mk (m := n)] at hin
-            apply Fin.val_ne_of_ne at hin1
-            rw [Fin.val_mk (m := (n - 1))] at hin1
-            rw [hj0, Fin.val_mk hn1]
-            omega
-          simp
-          left
-          use j
-          rw [QuotientGroup.eq, ← mul_assoc]
-          nth_rw 2 [Commute.eq ?_]
-          swap
-          · rw [Commute.inv_left_iff, Commute.symm_iff]
-            exact coset_case_1 hn1 hival
-          · rw [hj0, coset_rep]
-            rw! [Nat.add_sub_cancel]
-            rw [mul_assoc, ← rel_1_self_inv, Subgroup.mul_mem_cancel_right (H n) hj]
-            have hin : i.val ≠ n := by omega
-            rw [eq_pred_succ hin]
-            apply gen_in_H
-    · simp
-      left
-      by_cases hcs1 : (i : ℤ) < n + 1 - j - 2
-      · have hcs1' : i.val < n + 1 - j.val - 2 := by omega
-        have hin : i.val ≠ n := by omega
-        use j
-        rw [QuotientGroup.eq, ← mul_assoc]
-        nth_rw 2 [Commute.eq]
-        swap
-        · rw [Commute.inv_left_iff, Commute.symm_iff]
-          exact coset_case_1 hn1 hcs1'
-        · rw [mul_assoc]
-          rw [QuotientGroup.eq] at hj
-          rw [Subgroup.mul_mem_cancel_right (H n) hj, eq_pred_succ hin]
-          apply gen_in_H
-      · by_cases hcs2 : (i : ℤ) = n + 1 - j - 2
-        · symm at hj
-          rw [QuotientGroup.eq] at hj
-          use ⟨n + 1 - 1 - i.val, by omega⟩
-          symm
-          rw [QuotientGroup.eq, mul_inv_rev, ← rel_1_self_inv]
-          have hmul : ((coset_rep hn1 j)⁻¹ * ((free_quot (n + 1)) y))⁻¹
-            * (((coset_rep hn1 j)⁻¹ * gen i) * coset_rep hn1 ⟨n + 1 - 1 - ↑i, by omega⟩)
-             = ((free_quot (n + 1)) y)⁻¹ * (gen i) * coset_rep hn1 ⟨n + 1 - 1 - ↑i, by omega⟩
-            := by group
-          rw [← hmul, mul_inv_rev, inv_inv]
-          rw [mul_mem_cancel_left hj, rel_1_self_inv, ← mul_inv_rev]
-          rw [← coset_case_2' hn1 hcs2, inv_mul_cancel]
-          apply Subgroup.one_mem
-        · by_cases hcs3 : (i : ℤ) = n + 1 - j - 1
-          · have hcs3' : i = ⟨(n + 1) - 1 - j.val, by omega⟩ := by
-              apply Fin.eq_mk_iff_val_eq.mpr
-              omega
-            have hjg : 0 < j.val := by
-              apply Fin.val_ne_of_ne at hj0
-              rw [Fin.val_mk (m := 0)] at hj0
-              omega
-            use ⟨j.val - 1, by omega⟩
-            nth_rw 2 [hcs3']
-            rw [QuotientGroup.eq]
-            symm at hj
-            rw [QuotientGroup.eq] at hj
-            have hmul : (coset_rep hn1 ⟨↑j - 1, by omega⟩)⁻¹ * (gen ⟨n + 1 - 1 - ↑j, by omega⟩ *
-              (free_quot (n + 1)) y) = ((coset_rep hn1 ⟨↑j - 1, by omega⟩)⁻¹ *
-              (gen ⟨n + 1 - 1 - ↑j, by omega⟩ * coset_rep hn1 j)) *
-              ((coset_rep hn1 j)⁻¹ * (free_quot (n + 1)) y) := by group
-            rw [hmul, mul_mem_cancel_right]
-            rw [coset_case_3 hn1 hjg, inv_mul_cancel]
-            · apply Subgroup.one_mem
-            · rw [← QuotientGroup.eq]
-              symm
-              rwa [QuotientGroup.eq]
-          · have hcs4 : i.val > n + 1 - j.val - 1 := by omega
-            have hin1 : (⟨i.val - 1, by omega⟩ : Fin (n + 1)).val ≠ n := by
-              rw [Fin.val_mk]
-              omega
-            use j
-            symm at hj
-            rw [QuotientGroup.eq] at hj
-            symm
-            rw [QuotientGroup.eq, mul_inv_rev, ← rel_1_self_inv, mul_assoc, coset_case_4 hn1 hcs4,
-              ← mul_assoc, mul_mem_cancel_left hj, eq_pred_succ hin1]
-            apply gen_in_H
+      assumption
+    · have hiz : i = z := by                          -- Case 3: i = z
+        rwa [Fin.ext_iff, ← Int.ofNat_inj]
+      rw [hiz]
+      by_cases hzval : z.val = n
+      · rw [cr_max hzval]
+        nth_rw 2 [rel_1_self_inv z]
+        rw [mul_inv_cancel]
+        exact ind_one n
+      · have hzl : z.val + 1 < n + 1 := by omega
+        rw [cr_case_3 hzl]
+        simp
+    · rw [cr_case_4 hD]                               -- Case 4: i > z
+      have hi0 : i ≠ 0 := by
+        rw [← Fin.val_ne_zero_iff]
+        omega
+      have hpcs : (⟨i.val - 1, by omega⟩ : Fin (n + 1)) = (i.pred hi0).castSucc := by
+        apply Fin.ext
+        rw [Fin.val_mk, Fin.val_castSucc, Fin.val_pred]
+      rw [hpcs]
+      have hics : coset_quot n (gen ((i.pred hi0).castSucc)) = coset_quot n 1 := by
+        exact gen_H_eq_H (i.pred hi0)
+      rw [ics_iff hics, mul_one]
+      simp
+
 
 
 -- Final case necessary for induction.
@@ -410,14 +373,11 @@ lemma cox_grp_card (n : ℕ) : (Finite (cox_grp n)) ∧ (Nat.card (cox_grp n) �
   induction n with
   | zero =>
     have h := triv_cox_card
-    simp
-    rw [Nat.le_one_iff_eq_zero_or_eq_one]
     constructor
-    swap
-    · right
-      assumption
     · apply Nat.finite_of_card_ne_zero
-      omega
+      exact ne_zero_of_eq_one h
+    · simp
+      exact Nat.le_of_eq h
   | succ n ih =>
     have h := Subgroup.card_mul_index (H n)
     have hcfg := ih.1

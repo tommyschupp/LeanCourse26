@@ -116,7 +116,6 @@ lemma F_resp_rels (n : ℕ): ∀ r ∈ (cox_mat n).relationsSet, (FreeGroup.lift
      fun i i' ↦ (FreeGroup.of i * FreeGroup.of i') ^ (cox_mat n).M i i' from rfl]
     at hr
   simp only [Set.mem_range, Prod.exists] at hr
-  simp [cox_mat_temp] at hr
   obtain ⟨a, b, hab⟩ := hr
   by_cases h1 : a.val = b.val
   · have h' : a = b := by
@@ -126,14 +125,13 @@ lemma F_resp_rels (n : ℕ): ∀ r ∈ (cox_mat n).relationsSet, (FreeGroup.lift
     rw [← hab, MonoidHom.map_mul, FreeGroup.lift_apply_of]
     unfold F
     rw [swap_mul_self]
-  · by_cases h2 : a.val + 1 = b.val
-    · simp [h1, h2] at hab        -- Not sure why h1 is necessary here
+  · by_cases h2 : a.val + 1 = b.val                 -- Could do this with an rcases
+    · simp [h1, h2] at hab              -- h1 necessary here because of how if ... elif maps work
       rw [← hab, MonoidHom.map_pow, MonoidHom.map_mul, FreeGroup.lift_apply_of,
         FreeGroup.lift_apply_of]
       unfold F
       rw [caster_helper a b h2]
       have hab2 : a.castSucc ≠ b.castSucc := by
-        -- unfold succ_cast
         simp
         exact Fin.ne_of_val_ne h1
       have hbb' : b.castSucc ≠ b.succ := by
@@ -144,7 +142,7 @@ lemma F_resp_rels (n : ℕ): ∀ r ∈ (cox_mat n).relationsSet, (FreeGroup.lift
         exact h1
       exact adj_swap_ord (n + 1) hab2 hbb'
     · by_cases h3 : a.val = b.val + 1
-      · simp [h3] at hab        -- whereas here h1 and h2 are not necessary here
+      · simp [h3] at hab
         rw [← hab, MonoidHom.map_pow, MonoidHom.map_mul, FreeGroup.lift_apply_of,
         FreeGroup.lift_apply_of]
         unfold F
