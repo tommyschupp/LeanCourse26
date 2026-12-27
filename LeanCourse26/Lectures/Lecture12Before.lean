@@ -429,6 +429,7 @@ example [Nontrivial R] (p : R) :
   sorry
 
 
+
 /- `compute_degree!` and `monicity!` can automate some proofs. -/
 
 example [Nontrivial R] (p : R) :

@@ -202,7 +202,16 @@ example : Filter.map f F ≤ G ↔ F ≤ Filter.comap f G := by
 -- Galois connection property and `map_map`.
 example {X Y Z : Type*} {f : Filter X} {m : Z → Y} {n : Y → X} :
     comap m (comap n f) = comap (n ∘ m) f := by
-  sorry
+  apply le_antisymm
+  · rw [← map_le_iff_le_comap]
+    rw[←map_map]
+    rw[map_le_iff_le_comap]
+    rw[map_le_iff_le_comap]
+  · rw[←map_le_iff_le_comap, ←map_le_iff_le_comap]
+    rw[map_map]
+    rw[map_le_iff_le_comap]
+
+
 
 end map
 
@@ -234,11 +243,11 @@ example (f : ℝ → ℝ) (x₀ y₀ : ℝ) : Prop :=
 
 /- `\lim_{x → ∞} f x = y` -/
 example (f : ℝ → ℝ) (y : ℝ) : Prop :=
-  sorry
+  Tendsto f (atTop) (𝓝 y)
 
 /- `\lim_{x → -∞} f x = ∞` -/
 example (f : ℝ → ℝ) : Prop :=
-  sorry
+  Tendsto f (atTop) (atBot)
 
 /- Now the following states all possible composition lemmas all at
 once! -/
@@ -246,7 +255,14 @@ example {X Y Z : Type*} {F : Filter X} {G : Filter Y} {H : Filter Z}
     {f : X → Y} {g : Y → Z}
     (hf : Tendsto f F G) (hg : Tendsto g G H) :
     Tendsto (g ∘ f) F H := by
-  sorry
+    rw [tendsto_iff_comap]
+    rw [← map_le_iff_le_comap, ← map_map, map_le_iff_le_comap]
+    rw [tendsto_iff_comap] at hf
+    rw [tendsto_iff_comap] at hg
+    grw [← hg]
+    rw [map_le_iff_le_comap]
+    apply hf
+
 
 
 end tendsto
@@ -306,7 +322,10 @@ example (P Q : ℕ → Prop)
     (hP : ∀ᶠ n in atTop, P n)
     (hQ : ∀ᶠ n in atTop, Q n) :
     ∀ᶠ n in atTop, P n ∧ Q n := by
-  sorry
+  filter_upwards [hP, hQ]
+  intro a ha hq
+  exact ⟨ha, hq ⟩
+
 
 /- How can we express that two functions are eventually equal? -/
 variable (f g : ℕ → ℝ) (x : ℝ)

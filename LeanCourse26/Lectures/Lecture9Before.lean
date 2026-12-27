@@ -252,7 +252,12 @@ example (f : ℝ → ℝ) (hf : Set.range f ⊆ {x | x > 0}) (h2f : Monotone f) 
 /- Domain is a subtype (not recommended). -/
 example (f : PosReal → ℝ) (hf : Monotone f) :
     Monotone (fun x ↦ f ⟨exp x, exp_pos x⟩) := by
-  sorry
+    rw [monotone_iff_forall_lt]
+    intro a b hab
+    apply hf
+    simp
+    exact Std.le_of_lt hab
+
 
 
 
@@ -261,7 +266,17 @@ only specify that a function is well-behaved
 on a subset of its domain (recommended). -/
 example (f : ℝ → ℝ) (hf : MonotoneOn f {x | x > 0}) :
     Monotone (fun x ↦ f (exp x)) := by
-  sorry
+  rw [monotone_iff_forall_lt]
+  intro a b ha
+  apply hf
+  simp
+  apply exp_pos
+  simp
+  apply exp_pos
+  rw [Real.exp_le_exp]
+  exact Std.le_of_lt ha
+
+
 
 /- In Lean, many functions are defined using "junk values" outside their
 domain. -/
@@ -333,8 +348,10 @@ def evensEquivalenceRelation : Setoid ℤ where
       rw[h]
     trans := by
       simp
-      intros
-      sorry
+      intro x y z x_1 h1 x_2 h2
+      rw [Int.sub_eq_iff_eq_add] at h2
+      rw [h2, ← Int.sub_sub, sub_right_comm, Int.sub_eq_iff_eq_add, ← Int.mul_add] at h1
+      use x_1 + x_2
   }
 
 /-

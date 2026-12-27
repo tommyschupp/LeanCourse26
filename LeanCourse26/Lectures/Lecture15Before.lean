@@ -53,11 +53,14 @@ variable {X : Type*} [TopologicalSpace X] {s t : Set X}
 
 
 example : IsOpen s → IsOpen t → IsOpen (s ∪ t) := by
-  sorry
+  intro hs ht
+  exact IsOpen.union hs ht
+
 
 example {ι : Type*} {U : ι → Set X} (hU : ∀ i, IsOpen (U i)) :
     IsOpen (⋃ i, U i) := by
-  sorry
+  exact isOpen_iUnion hU
+
 
 
 #check (IsClosed : Set X → Prop)
@@ -70,7 +73,9 @@ example (s : Set X) : IsClosed s ↔ IsOpen sᶜ := by
 #check isClosed_sInter
 
 example : IsClosed s → IsClosed t → IsClosed (s ∩ t) := by
-  sorry
+  intro hs ht
+  exact IsClosed.inter hs ht
+
 
 
 #check interior
@@ -81,7 +86,11 @@ def myInterior (s : Set X) : Set X := ⋃₀ {t | IsOpen t ∧ t ⊆ s}
 def myClosure (s : Set X) : Set X := ⋂₀ {t | IsClosed t ∧ s ⊆ t}
 
 example : IsOpen (myInterior s) := by
-  sorry
+  rw [show myInterior s = ⋃₀ {t | IsOpen t ∧ t ⊆ s} from rfl]
+  apply isOpen_sUnion
+  intro g hg
+  rw [mem_ofPred] at hg
+  exact hg.1
 
 example : interior s = s ↔ IsOpen s := by
   exact interior_eq_iff_isOpen
@@ -126,15 +135,18 @@ example : ContinuousAt f x₀ ↔ Tendsto f (𝓝 x₀) (𝓝 (f x₀)) := by
 -- Continuity at a point composes.
 example (hf : ContinuousAt f x₀) (hg : ContinuousAt g (f x₀)) :
     ContinuousAt (g ∘ f) x₀ := by
-  sorry
+  exact ContinuousAt.comp hg hf
+
 
 -- We can use this to prove continuity composes.
 example (hf : Continuous f) (hg : Continuous g) : Continuous (g ∘ f) := by
-  sorry
+  exact Continuous.comp hg hf
+
 
 -- Or we can prove continuity composes directly.
 example (hf : Continuous f) (hg : Continuous g) : Continuous (g ∘ f) := by
-  sorry
+  exact Continuous.comp hg hf
+
 
 
 
@@ -148,7 +160,11 @@ example (hf : Continuous f) (hg : Continuous g) : Continuous (g ∘ f) := by
 Proving continuity for specific functions can be tedious.
 -/
 example : Continuous (fun x ↦ 2 + x * Real.sin x) := by
-  sorry
+  apply Continuous.const_add
+  apply Continuous.fun_mul
+  exact continuous_id'
+  exact continuous_sin
+
 
 /-
 The tactic `fun_prop` automates this process, and can prove
@@ -203,7 +219,19 @@ example (s : Set (X × Y)) : IsOpen s ↔ ∀ (a : X) (b : Y), (a, b) ∈ s →
 #check Continuous.prodMk
 
 example : Continuous (Prod.fst : X × Y → X) := by
-  sorry
+  rw[continuous_def]
+  intro U hU
+  rw[isOpen_prod_iff]
+  intro a b ha
+  simp at ha
+  use U, univ, hU, isOpen_univ, ha, mem_univ _
+  intro x hx
+  simp at hx
+  apply hx
+
+
+
+
 
 
 /- The subspace topology -/
@@ -319,4 +347,3 @@ example (s : Set X) :
 
 
 end Metric
-

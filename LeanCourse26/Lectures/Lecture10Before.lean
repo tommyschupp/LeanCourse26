@@ -264,7 +264,7 @@ the following induction principle.
 example {α : Type*} [DecidableEq α] (f : α → ℕ)
     (s : Finset α) (h : ∀ x ∈ s, f x ≠ 0) :
     ∏ x ∈ s, f x ≠ 0 := by
-  sorry
+    sorry
 
 
 

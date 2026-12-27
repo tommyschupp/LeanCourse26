@@ -334,20 +334,54 @@ def Commutator : Subgroup G := Subgroup.closure {g : G | ∃ x y : G, x * y * x�
 
 open Subgroup in
 local instance : Subgroup.Normal (Commutator G) := by
-  sorry
-  --constructor
-  --intro n hn
-  --induction hn using Subgroup.closure_induction with
-  --| mem x hx =>
-  --  obtain ⟨x, y, rfl⟩ := hx
-  --  intro g
-  --  apply mem_closure_of_mem
-  --  sorry
+  constructor
+  · intro n hn
+    induction hn using Subgroup.closure_induction with
+    | mem x hx =>
+      intro g
+      apply mem_closure_of_mem
+      obtain ⟨x_1, y_1, hxy⟩ := hx
+      use g * x_1 * g⁻¹, g * y_1 * g⁻¹
+      group
+      simp
+      rw[←hxy]
+      group
+    | one =>
+      intro g
+      group
+      apply one_mem
+    | mul x y hx hy h1 h2 =>
+      intro g
+      have hg : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
+      rw[hg]
+      rw[Subgroup.mul_mem_cancel_left]
+      · apply h2
+      · apply h1
+    | inv x hx ha =>
+      intro g
+      have hb : g * x * g⁻¹ ∈ Commutator G := by specialize ha g; apply ha
+      have hg : (g * x * g⁻¹)⁻¹ ∈ Commutator G := by exact inv_mem hb
+      rw [← conj_inv]
+      exact hg
+
+
 
 abbrev Abelianization' := G ⧸ Commutator G
 
 example : CommGroup (Abelianization' G) := by
-  sorry
+  apply CommGroup.mk
+  intro a b
+  induction a using QuotientGroup.induction_on with
+  | H a =>
+    induction b using QuotientGroup.induction_on with
+    | H b =>
+    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+    rw [QuotientGroup.eq, mul_inv_rev, ← mul_assoc]
+    apply Subgroup.mem_closure_of_mem
+    use b⁻¹, a⁻¹
+    simp
+
+
 
 end Commutator
 

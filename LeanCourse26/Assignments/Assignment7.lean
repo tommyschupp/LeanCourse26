@@ -17,21 +17,51 @@ def principal {α : Type*} (s : Set α) : Filter α
     where
   sets := { t | s ⊆ t }
   univ_sets := by
-    sorry
+    simp
   sets_of_superset := by
-    sorry
+    intro x y hx hxy
+    rw [show (x ∈ {t | s ⊆ t}) = (s ⊆ x) from rfl] at hx
+    have hsy : s ⊆ y := by exact hx.trans hxy
+    rwa [mem_ofPred]
   inter_sets := by
-    sorry
+    intro x y hx hy
+    rw [mem_ofPred] at hx
+    rw [mem_ofPred] at hy
+    rw [mem_ofPred]
+    exact subset_inter hx hy
+
 
 -- Work out the details in the definition of the atTop filter.
 example : Filter ℕ :=
   { sets := { s | ∃ a, ∀ b, a ≤ b → b ∈ s }
     univ_sets := by
-      sorry
+      simp
     sets_of_superset := by
-      sorry
+      intro x y hx hy
+      rw [mem_ofPred] at hx
+      rw [mem_ofPred]
+      obtain ⟨a, ha⟩ := hx
+      use a
+      intro b hb
+      specialize ha b hb
+      rw [← singleton_subset_iff]
+      rw [← singleton_subset_iff] at ha
+      exact ha.trans hy
     inter_sets := by
-      sorry
+      intro x y hx hy
+      rw [mem_ofPred] at hx
+      rw [mem_ofPred] at hy
+      rw [mem_ofPred]
+      obtain ⟨ax, hax⟩ := hx
+      obtain ⟨ay, hay⟩ := hy
+      use max ax ay
+      intro b hb
+      have hbx := le_of_max_le_left hb
+      have hby := le_of_max_le_right hb
+      specialize hax b hbx
+      specialize hay b hby
+      exact mem_inter hax hay
+
   }
 
 -- Harder: show the same result, over any pre-order. You may have to adjust your proof
@@ -39,11 +69,32 @@ example : Filter ℕ :=
 example {α : Type*} [Nonempty α] [SemilatticeSup α] : Filter α :=
   { sets := { s | ∃ a, ∀ b, a ≤ b → b ∈ s }
     univ_sets := by
-      sorry
+      simp
     sets_of_superset := by
-      sorry
+      intro x y hx hy
+      rw [mem_ofPred] at hx
+      rw [mem_ofPred]
+      obtain ⟨a, ha⟩ := hx
+      use a
+      intro b hb
+      specialize ha b hb
+      rw [← singleton_subset_iff]
+      rw [← singleton_subset_iff] at ha
+      exact ha.trans hy
     inter_sets := by
-      sorry
+      intro x y hx hy
+      rw [mem_ofPred] at hx
+      rw [mem_ofPred] at hy
+      rw [mem_ofPred]
+      obtain ⟨ax, hax⟩ := hx
+      obtain ⟨ay, hay⟩ := hy
+      use max ax ay
+      intro b hb
+      rw [sup_le_iff] at hb
+      specialize hax b hb.1
+      specialize hay b hb.2
+      exact mem_inter hax hay
+
   }
 
 
@@ -57,7 +108,19 @@ example {ι : Type*} {L : Filter ι} {f g : ι → ℝ} (h1 : ∀ᶠ i in L, f i
 
 example {ι : Type*} {L : Filter ι} {a b : ι → ℤ} (h1 : ∀ᶠ i in L, a i ≤ b i + 1)
     (h2 : ∀ᶠ i in L, b i ≤ a i + 1) : ∀ᶠ i in L, |a i - b i| ≤ 1 := by
-  sorry
+  filter_upwards [h1, h2] with i h1 h2
+  by_cases h3 : a i - b i ≥ 0
+  · rw [abs_of_nonneg h3]
+    simp
+    rw [Int.add_comm] at h1
+    exact h1
+  · rw [Int.not_le] at h3
+    rw [abs_of_neg h3]
+    simp
+    rw [Int.add_comm] at h2
+    exact h2
+
+
 
 /- The goal of the following exercise is to prove that
 the regular open sets in a topological space form a complete lattice.
@@ -113,21 +176,39 @@ If you know category theory, this is an *adjunction* between orders
 def cl (U : RegularOpens X) : Closeds X where
   carrier := closure U
   isClosed' := by
-    sorry
+    simp
 
 /- The interior of a closed set. You will have to prove yourself that it is regular open. -/
 @[simps]
 def _root_.TopologicalSpace.Closeds.int (C : Closeds X) : RegularOpens X where
   carrier := interior C
   isOpen := by
-    sorry
+    simp
   regular' := by
-    sorry
+    rw [Set.ext_iff]
+    intro x
+    constructor
+    · intro hx
+      grw [IsClosed.closure_interior_subset] at hx
+      assumption
+      apply Closeds.isClosed
+    · intro hx
+      rw [mem_interior]
+      use interior ↑C
+      constructor
+      · exact subset_closure
+      · constructor
+        · exact isOpen_interior
+        · assumption
 
 /- Now let's show the relation between these two operations. -/
 lemma cl_le_iff {U : RegularOpens X} {C : Closeds X} :
     U.cl ≤ C ↔ U ≤ C.int := by
-  sorry
+  constructor
+  · intro hU
+    sorry
+
+
 
 @[simp] lemma cl_int : U.cl.int = U := by
   sorry

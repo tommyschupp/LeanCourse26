@@ -20,7 +20,7 @@ noncomputable section
 #click_suggestions
 
 /- ## Practical remarks
-
+s
 * For *Project 1*, incorporate requested changes from the review by
   Friday.
 * For *Project 2*, some presentations are starting next week. The

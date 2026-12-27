@@ -17,7 +17,7 @@ import LeanCourse26.Projects.GroupPresentations.coset_reps
 
 #check FreeGroup.induction_on       -- how you prove something about every element of a free group
 #check PresentedGroup.induction_on  -- same for presented groups, relies on free group induction
-
+× 
 
 /-
 Let H be the image of the map C_n → C_{n+1} given by s_i ↦ s_i. Let P_i denote the product

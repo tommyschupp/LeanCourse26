@@ -114,7 +114,11 @@ these three predicates.
 
 example (x : ℝ) :
     HasDerivAt (fun x ↦ cos x + sin x) (cos x - sin x) x := by
-  sorry
+  rw [sub_eq_neg_add]
+  apply HasDerivAt.add
+  apply hasDerivAt_cos
+  apply hasDerivAt_sin
+
 
 
 /- There are also variations about *where* a function is differentiable. -/
@@ -176,7 +180,10 @@ Let's put this together ourselves.
 example {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : ContinuousOn f (Icc a b)) :
     Icc (f a) (f b) ⊆ f '' Icc a b := by
-  sorry
+  grw [← intermediate_value_Icc]
+  exact hab
+  exact hf
+
 
 
 
@@ -275,7 +282,20 @@ example {x : ℝ} :
 /- Currently, derivatives still have to be computed by hand. -/
 example (x : ℝ) : deriv (fun x ↦ ((cos x) ^ 2, (sin x) ^ 2)) x =
     (- 2 * cos x * sin x, 2 * sin x * cos x) := by
-  sorry
+  apply HasDerivAt.deriv
+  apply HasDerivAt.prodMk
+  · apply HasDerivAt.congr_deriv
+    apply HasDerivAt.pow
+    apply hasDerivAt_cos
+    simp
+  · apply HasDerivAt.congr_deriv
+    apply HasDerivAt.pow
+    apply HasDerivAt.sin
+    apply hasDerivAt_id'
+    simp
+
+
+
 
 
 

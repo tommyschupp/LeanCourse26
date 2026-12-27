@@ -78,23 +78,40 @@ is already in mathlib. Then fill in the right hand side of the below
 example.
 -/
 
-example {g g' : G} : g • g' = sorry := by sorry -- by rfl
+#synth MulAction G G
+
+example {g g' : G} : g • g' = g * g' := by rfl -- by rfl
 
 
 -- We can define our own actions to override the default instance
-local instance (priority := 1100) trivialAction : MulAction G G :=
-  sorry
+local instance (priority := 1100) trivialAction : MulAction G G where
+  smul g x := x
+  mul_smul := by
+    intro x y b
+    rfl
+  one_smul := by
+    intro b
+    rfl
 
 -- Note that Lean finds a different action now.
 #synth MulAction G G
 
 example {g x : G} : g • x = x := by
-  sorry
+  rfl
 
 
 -- Let's define the action of `G` on itself by conjugation.
-local instance (priority := 1100) conjugationAction : MulAction G G :=
-  sorry
+local instance (priority := 1100) conjugationAction : MulAction G G where
+  smul g x := g * x * g⁻¹
+  mul_smul := by
+    intro x y b
+    simp [(· • ·)]
+    group
+  one_smul := by
+    intro b
+    simp [(· • ·)]
+
+
 
 #synth MulAction G G
 
@@ -111,8 +128,17 @@ example {g h k : G} : g • (h, k) = (g • h, g • k) := rfl
 
 
 -- Let's tell it about the product action: if G acts on X, then G × G acts on X × X.
-instance : MulAction (G × G) (X × X) :=
-  sorry
+instance : MulAction (G × G) (X × X) where
+  smul g x := (g.1 • x.1, g.2 • x.2)
+  mul_smul := by
+    intro x y b
+    ext <;>
+    apply mul_smul
+  one_smul := by
+    intro b
+    ext <;>
+    apply one_smul
+
 
 example {g h : G} {x y : X} : (g, h) • (x, y) =  (g • x, h • y) := sorry -- by rfl
 
@@ -134,17 +160,20 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 
 example (k : K) (v : V) : -k • v = k • -v := by
-  sorry
+  rw [neg_smul, ← smul_neg]
+
 
 /- Beware: every group also has a scalar multiplication w.r.t.
 `ℕ` and `ℤ`, and the following lemmas relate this to the
 scalar multiplication of `K`. -/
 
 example (v : V) : (2 : K) • v = (2 : ℕ) • v := by
-  sorry
+  apply ofNat_smul_eq_nsmul
+
 
 example (v : V) : (2 : ℤ) • v = (2 : K) • v := by
-  sorry
+  norm_cast
+
 
 
 /- A module `M` over a ring `R` is an abelian group `(M, +)`
@@ -185,14 +214,27 @@ variable {N N' : Type*} [AddCommGroup N] [Module R N]
 /- `N × N'` is a biproduct: it is both the
 product and coproduct of the modules `N` and `N'`. -/
 example (f : M →ₗ[R] N) (g : M →ₗ[R] N') :
-  M →ₗ[R] N × N' :=
-  sorry
+  M →ₗ[R] N × N' where
+  toFun m := (f m, g m)
+  map_add' := by
+    intro x y
+    simp
+  map_smul' := by
+    intro x y
+    simp
 
 
 /- Exercise: define the following linear map -/
 example (f : N →ₗ[R] M) (g : N' →ₗ[R] M) :
-  N × N' →ₗ[R] M :=
-  sorry
+  N × N' →ₗ[R] M where
+  toFun m := f m.1 + g m.2
+  map_add' := by
+    intro x y
+    simp
+    rw [add_add_add_comm]
+  map_smul' := by
+    intro x y
+    simp
 
 example : M →ₗ[R] M × N := LinearMap.inl R M N
 example : N →ₗ[R] M × N := LinearMap.inr R M N
@@ -228,8 +270,8 @@ example (f : M →ₗ[R] N) : LinearMap.ker f = ⊥ ↔ Injective f := LinearMap
 /- Exercise : write a similar condition characterization of surjective,
 and find the lemma in mathlib.
  -/
-example (f : M →ₗ[R] N) : /- inline sorry -/LinearMap.range f = ⊤ ↔ Surjective f/- inline sorry-/ :=
-  sorry
+example (f : M →ₗ[R] N) : /- inline sorry -/LinearMap.range f = ⊤ ↔ Surjective f/- inline sorry-/
+  := LinearMap.range_eq_top
 
 
 /- Linear maps themselves form a module over `R`

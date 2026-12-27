@@ -127,7 +127,18 @@ if we know the antiderivative.
 -/
 example (a b : ℝ) : ∫ x in a..b, exp (x / 2) =
     2 * (exp (b / 2) - exp (a / 2)) := by
-  sorry
+    rw[mul_sub]
+    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
+    · intro x hx
+      apply HasDerivAt.congr_deriv
+      apply HasDerivAt.const_mul
+      apply HasDerivAt.exp
+      apply HasDerivAt.div_const
+      apply hasDerivAt_id'
+      ring
+    · apply Continuous.intervalIntegrable
+      fun_prop
+
 
 /-
 In the example above we computed the derivative using
