@@ -6,6 +6,7 @@ import Mathlib.SetTheory.Cardinal.Finite
 
 
 #check DihedralGroup.nat_card   -- D_{2n} has cardinality 2n
+
 /-
 importantly, if n = 0 then D_0 is actually free group on one gen
 Nat.card of infinite things is 0, so might need to so a special case for this
@@ -36,18 +37,32 @@ noncomputable def fin_grp_surj_equiv {G H : Type} [Group G] [Fintype G] [Group H
 
 
 -- Constructing map from presented group to dihedral group
-
--- Pretty sure this is the correct type since Fin 1 has two elements, one for each generator.
-abbrev d2n_rels (n : ℕ) : Set (FreeGroup (Fin 1)) := sorry
+-- FreeGroup.of 1 is rotating by 2π/n, FreeGroup.of 0 is flipping.
+abbrev d2n_rels (n : ℕ) : Set (FreeGroup (Fin 2)) :=
+  {(FreeGroup.of 0) ^ 2, (FreeGroup.of 1) ^ n}
 
 abbrev d2n_pres (n : ℕ) : Type := PresentedGroup (d2n_rels n)
 
 
--- Map sending 0 ↦ r, 1 ↦ s
-abbrev F (n : ℕ) : (Fin 1) → (DihedralGroup n) := sorry
+
+-- NOT SURE IF CORRECT
+-- DihedralGroup.r 1 definitely represents rotation by 2π/n
+-- DihedralGroup.sr 0 hopefully represents flipping, pretty sure it means s * r⁰
+abbrev F (n : ℕ) : (Fin 2) → (DihedralGroup n)
+  | 0 => DihedralGroup.sr 0
+  | 1 => DihedralGroup.r 1
 
 -- This map respects the relations on the presented group
-lemma F_resp_rels (n : ℕ) : ∀ r ∈ (d2n_rels n), (FreeGroup.lift (F n)) r = 1 := sorry
+lemma F_resp_rels (n : ℕ) : ∀ r ∈ (d2n_rels n), (FreeGroup.lift (F n)) r = 1 := by
+  rw [show d2n_rels n = {FreeGroup.of 0 ^ 2, FreeGroup.of 1 ^ n} from rfl]
+  intro r hr
+  rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hr
+  obtain h2 | hn :=  hr
+  · rw [h2, MonoidHom.map_pow, FreeGroup.lift_apply_of, show F n 0 = DihedralGroup.sr 0 from rfl]
+    exact isSelfInv_iff_sq_eq_one.mp rfl
+  · rw [hn, MonoidHom.map_pow, FreeGroup.lift_apply_of, show F n 1 = DihedralGroup.r 1 from rfl]
+    exact DihedralGroup.r_one_pow_n
+
 
 -- The lift of that map to a map from presented group to dihedral group
 abbrev Phi (n : ℕ) : (d2n_pres n) →* (DihedralGroup n) := PresentedGroup.toGroup (F_resp_rels n)
@@ -61,10 +76,12 @@ lemma Phi_surj (n : ℕ) : Function.Surjective (Phi n) := by sorry
 -- Bounding size of presented group
 
 -- Set map we will use to bound the size
-abbrev pres_map (n : ℕ) : (Fin n) × (Fin 1) → (d2n_pres n) := sorry
+abbrev pres_map (n : ℕ) : (Fin n) × (Fin 2) → (d2n_pres n) := sorry
 
 
-lemma size_bd (n : ℕ) : Nat.card ((Fin n) × (Fin 1)) = 2 * n := sorry
+lemma size_bd (n : ℕ) : Nat.card ((Fin n) × (Fin 2)) = 2 * n := by
+  simp
+  ring
 
 -- The above set map is surjective
 lemma pres_map_surj (n : ℕ) : Function.Surjective (pres_map n) := sorry
